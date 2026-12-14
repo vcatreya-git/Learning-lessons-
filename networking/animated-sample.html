@@ -66,7 +66,7 @@ a{color:inherit}
     <button type="button" id="fwd" aria-label="Forward 10 seconds">10 s &#8635;</button>
     <span class="time" id="time">0:00 / 0:00</span>
     <select id="secsel" aria-label="Jump to part"></select>
-    <select id="voice" aria-label="Voice" class="hide-sm"><option value="">System default voice</option></select>
+    <select id="voice" aria-label="Voice"><option value="">System default voice</option></select>
     <select id="rate" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
     <button type="button" id="fs" aria-label="Full screen">&#x26F6; Full screen</button>
   </div>
@@ -130,7 +130,8 @@ var voices=[];function loadVoices(){if(!SS)return;voices=SS.getVoices();var keep
 if(SS){loadVoices();SS.onvoiceschanged=loadVoices}
 function speak(i){
   var my=++token;clearTimeout(watch);t0=performance.now();
-  var done=function(){if(my!==token)return;clearTimeout(watch);if(!playing)return;if(cur+1<STEPS.length){cur++;draw(cur,true);speak(cur)}else stopAt(STEPS.length-1,true)};
+  var done=function(){if(my!==token)return;var el=performance.now()-t0;if(el<est(i)*250){clearTimeout(watch);watch=setTimeout(done2,est(i)*1000-el);return}done2()};
+  var done2=function(){if(my!==token)return;clearTimeout(watch);if(!playing)return;if(cur+1<STEPS.length){cur++;draw(cur,true);speak(cur)}else stopAt(STEPS.length-1,true)};
   // fallback clock if there is no voice, or the voice never reports that it finished
   watch=setTimeout(done,(SS?est(i)*2.2+3:est(i))*1000);
   if(!SS)return;
