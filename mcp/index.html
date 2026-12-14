@@ -413,7 +413,7 @@ v.addEventListener('pause',()=>{if(selfPause){selfPause=false;return}if(extSay){
 v.addEventListener('seeking',stopSpeech);
 v.addEventListener('ended',stopSpeech);
 v.addEventListener('play',()=>{if(hold)stopSpeech();if(!syn){say(NOVOICE);return}if(!greeted){greeted=true;note('Reading along'+(dvoice?' with '+dvoice.name:' with your system’s default voice')+'. Pick another voice or speed below the video at any time.')}});
-function skip(d){const D=isFinite(v.duration)?v.duration:1e9;v.currentTime=Math.max(0,Math.min(D-0.2,v.currentTime+d));showTime();note(d<0?'Back 10 seconds':'Forward 10 seconds')}
+function skip(d){const D=isFinite(v.duration)?v.duration:1e9,held=hold&&v.paused;v.currentTime=Math.max(0,Math.min(D-0.2,v.currentTime+d));showTime();if(held)v.play().catch(()=>{});note(d<0?'Back 10 seconds':'Forward 10 seconds')}
 sb.addEventListener('click',()=>skip(-10));sf.addEventListener('click',()=>skip(10));
 document.addEventListener('keydown',e=>{const k=e.key;if(e.ctrlKey||e.metaKey||e.altKey)return;
  const arrow=(k==='ArrowLeft'||k==='ArrowRight')&&!e.shiftKey,space=k===' '||k==='Spacebar'||k==='k'||k==='K',full=k==='f'||k==='F',esc=k==='Escape'&&W.classList.contains('spfake');
