@@ -310,6 +310,14 @@ const BEATS=[{"t": 0, "x": "MCP, explained. A walkthrough of the Model Context P
 /*sp:js*/
 const NOVOICE='This viewer can’t use your device’s voices. Open the page in Chrome, Edge or Safari, or read along in the chapters below.';
 const syn=window.speechSynthesis,vp=document.getElementById('vp'),vr=document.getElementById('vr');
+/*lp-ios-voice*/try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(_){}
+v.setAttribute('playsinline','');v.setAttribute('webkit-playsinline','');v.playsInline=true;
+// iPhone and iPad (and Android Chrome) only let the voice start from a tap or key press: the first tap anywhere unlocks it,
+// and play taps start the sentence right away, inside the tap
+let unlocked=false,noVoice=false,fails=0;
+function langFor(u){if(dvoice){u.voice=dvoice;u.lang=dvoice.lang;return}let d=null;try{d=syn.getVoices().find(x=>x.default)}catch(_){}if(!d||!/^en/i.test(d.lang||''))u.lang='en-US'}
+function unlock(){if(!syn||unlocked)return;unlocked=true;try{const u=new SpeechSynthesisUtterance(' ');u.volume=0;syn.speak(u)}catch(_){}}
+['touchend','click','keydown'].forEach(e=>document.addEventListener(e,unlock,true));
 const store=(a,b)=>{try{localStorage.setItem(a,b)}catch(_){}},load=a=>{try{return localStorage.getItem(a)}catch(_){return null}};
 let chosen=load('lp-readvoice')||'',dvoice=null;
 {const r0=load('lp-readrate');if(r0&&[...vr.options].some(o=>o.value===r0))vr.value=r0}
@@ -344,7 +352,7 @@ if(!document.getElementById('spcss2')){const st=document.createElement('style');
  '.spw.spfull video{width:100%;height:100%;aspect-ratio:auto;object-fit:contain}'+
  '.spw.spfake{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;z-index:2147483000}'+
  'html.spnoscroll,html.spnoscroll body{overflow:hidden}'+
- '@media(max-width:560px){.spbar{gap:0;padding:26px 4px 4px}.spbar button{width:38px;height:38px}.spbar svg{width:24px;height:24px}.sptime{font-size:12px}.spbig{width:64px;height:64px}}';
+ '@media(max-width:560px){.spbar{gap:0;padding:26px 4px 4px}.spbar button{width:44px;height:44px}.spbar svg{width:24px;height:24px}.sptime{font-size:12px}.spbig{width:64px;height:64px}}';
  document.head.appendChild(st)}
 const W=document.createElement('div');W.className='spw';W.id='spw';v.parentNode.insertBefore(W,v);W.appendChild(v);v.controls=false;v.removeAttribute('controls');
 W.insertAdjacentHTML('beforeend','<button type="button" class="spbig" id="spbig" aria-label="Play">'+svg('play')+'</button><div class="sptoast" id="sptoast" aria-hidden="true"></div>'+
@@ -361,7 +369,8 @@ let dragging=false;
 function showTime(){const D=isFinite(v.duration)?v.duration:0;if(!dragging){seek.max=D||100;seek.value=v.currentTime||0}tm.textContent=fmt(v.currentTime)+' / '+fmt(D)}
 function showPlay(){const p=!v.paused;W.classList.toggle('spplay',p);spp.innerHTML=svg(p?'pause':'play');const l=p?'Pause (Space)':'Play (Space)';spp.setAttribute('aria-label',l);spp.title=l}
 ['timeupdate','durationchange','loadedmetadata','seeked'].forEach(e=>v.addEventListener(e,showTime));['play','pause','ended'].forEach(e=>v.addEventListener(e,()=>{showPlay();wake()}));
-function toggle(){if(v.paused||v.ended)v.play().catch(()=>{});else v.pause()}
+function toggle(){if(v.paused||v.ended){primeVoice();v.play().catch(()=>{})}else v.pause()}
+function primeVoice(){if(!syn||hold)return;unlocked=true;noVoice=false;const t=v.ended?0:v.currentTime,k=beatAt(t);speakBeat(k,senAt(k,t))}
 spp.addEventListener('click',toggle);big.addEventListener('click',toggle);
 seek.addEventListener('input',()=>{dragging=true;tm.textContent=fmt(seek.value)+' / '+fmt(v.duration);v.currentTime=+seek.value});
 seek.addEventListener('change',()=>{dragging=false;v.currentTime=+seek.value;showTime()});
@@ -380,7 +389,7 @@ function fsState(){const f=isFull();W.classList.toggle('spfull',f);fsb.innerHTML
 function fullscreen(){if(isFull()){if(W.classList.contains('spfake')){W.classList.remove('spfake');document.documentElement.classList.remove('spnoscroll')}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}fsState();return}
  const req=W.requestFullscreen||W.webkitRequestFullscreen;let p=null;if(req){try{p=req.call(W)}catch(_){p=Promise.reject()}}
  const fake=()=>{W.classList.add('spfake');document.documentElement.classList.add('spnoscroll');fsState()};
- if(!req)fake();else if(p&&p.catch)p.catch(fake)}
+ if(!req)fake();else if(p&&p.catch)p.catch(fake);else setTimeout(()=>{if(!fsEl())fake()},450)}
 fsb.addEventListener('click',fullscreen);document.addEventListener('fullscreenchange',fsState);document.addEventListener('webkitfullscreenchange',fsState);
 // if something put the bare video in full screen, move full screen to the player so its controls and keys keep working
 const reWrap=()=>{if(fsEl()===v){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{const p=ex.call(document);(p&&p.then?p:Promise.resolve()).then(fullscreen)}catch(_){}}};
@@ -393,20 +402,29 @@ const B=BEATS.map(b=>{const s=split(b.x);const L=s.map(x=>x.length+12),T=L.reduc
 const endOf=i=>i+1<B.length?B[i+1].t:((isFinite(v.duration)&&v.duration>B[i].t)?v.duration:B[i].t+30);
 const beatAt=t=>{let k=0;for(let i=0;i<B.length;i++){if(t>=B[i].t-0.05)k=i;else break}return k};
 const senAt=(k,t)=>{const b=B[k],d=endOf(k)-b.t,f=d>0?(t-b.t)/d:0;let j=0;for(let i=0;i<b.f.length;i++){if(f>=b.f[i]-0.02)j=i;else break}return j};
-// boxes added to a chapter after its video was made (anything with data-say) are read at the end of that chapter
+// boxes added to a chapter after its video was made (data-say without data-invideo) are read at the end of that chapter
 {const starts=[...document.querySelectorAll('button.play[data-t]')].map(b=>+b.dataset.t).sort((a,b)=>a-b);
- document.querySelectorAll('section[id^="ch"] [data-say]').forEach(el=>{const sec=el.closest('section'),pb=sec&&sec.querySelector('button.play[data-t]');if(!pb)return;
+ document.querySelectorAll('section[id^="ch"] [data-say]:not([data-invideo])').forEach(el=>{const sec=el.closest('section'),pb=sec&&sec.querySelector('button.play[data-t]');if(!pb)return;
   const t0=+pb.dataset.t,nx=starts.find(t=>t>t0+0.5),k=nx===undefined?B.length-1:beatAt(nx-0.1);split(el.getAttribute('data-say')||'').forEach(x=>{B[k].s.push(x);B[k].f.push(1.01)})})}
 let cur=-1,busy=false,hold=false,selfPause=false,tok=0,heard=false,greeted=false;
-function utter(text,done){const my=tok;const u=new SpeechSynthesisUtterance(text);if(dvoice){u.voice=dvoice;u.lang=dvoice.lang}u.rate=+vr.value||1;let st=false;
- u.onstart=()=>{st=true;heard=true};const fin=()=>{if(my!==tok)return;done&&done()};u.onend=fin;u.onerror=ev=>{if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;fin()};
- setTimeout(()=>{if(my===tok&&!st&&!heard){tok++;busy=false;say(NOVOICE)}},5000);try{syn.speak(u)}catch(_){say(NOVOICE)}}
+function utter(text,done){const my=tok;const u=new SpeechSynthesisUtterance(text);langFor(u);const r=+vr.value||1;u.rate=r;let st=false,ok=false;
+ const fin=()=>{if(my!==tok||ok)return;ok=true;clearTimeout(wd);done&&done()};
+ u.onstart=()=>{st=true;heard=true;fails=0};u.onend=fin;
+ u.onerror=ev=>{const e=ev&&ev.error;if(e==='interrupted'||e==='canceled')return;if(e==='not-allowed'){if(my===tok)needTap();return}fin()};
+ // no start at all: the browser blocked the voice; a sentence that never ends (phones can drop the end event): move on
+ setTimeout(()=>{if(my===tok&&!ok&&!st&&!heard)needTap()},4500);
+ const wd=setTimeout(()=>{if(my!==tok||ok||(!st&&!heard))return;try{syn.cancel()}catch(_){}fin()},Math.max(7000,text.length/(11*r)*2200+3000));
+ try{if(syn.paused)syn.resume()}catch(_){}try{syn.speak(u)}catch(_){needTap()}}
+function needTap(){tok++;busy=false;hold=false;cur=-1;unlocked=false;fails++;try{syn.cancel()}catch(_){}
+ if(fails>=2&&!heard){noVoice=true;say(NOVOICE+' On an iPhone or iPad, also check that the side switch is not on silent and the volume is up.');return}
+ if(!v.paused){selfPause=true;v.pause()}
+ note(heard?'The voice stopped. Press play to carry on.':'Press play once more to start your device’s voice. On an iPhone or iPad, also check that the side switch is not on silent and the volume is up.')}
 function stopSpeech(){tok++;busy=false;hold=false;cur=-1;if(syn)try{syn.cancel()}catch(_){}}
-function speakBeat(k,j){tok++;try{syn.cancel()}catch(_){}cur=k;busy=true;const b=B[k];
+function speakBeat(k,j){tok++;try{if(syn.speaking||syn.pending)syn.cancel()}catch(_){}cur=k;busy=true;const b=B[k];
  const go=i=>{if(i>=b.s.length){busy=false;if(hold){hold=false;const t=v.currentTime,k2=beatAt(t);if(k2!==cur)speakBeat(k2,senAt(k2,t));say(READY);v.play().catch(()=>{})}return}utter(b.s[i],()=>go(i+1))};go(j)}
 const READY=document.getElementById('ns').textContent;
 // the video drives the voice; the voice restarts from the matching sentence after any jump
-function tick(){if(!syn)return;if(!v.paused&&!v.seeking&&!v.ended){const t=v.currentTime,k=beatAt(t);if(k!==cur){if(busy){hold=true;selfPause=true;v.pause();note('The video is waiting a moment for the voice to finish this part. Press play to skip ahead, or pick a faster speed.')}else speakBeat(k,senAt(k,t))}}else if(v.paused&&!hold&&busy){stopSpeech()}}
+function tick(){if(!syn||noVoice)return;if(busy&&!v.paused)try{if(syn.paused)syn.resume()}catch(_){}if(!v.paused&&!v.seeking&&!v.ended){const t=v.currentTime,k=beatAt(t);if(k!==cur){if(busy){hold=true;selfPause=true;v.pause();note('The video is waiting a moment for the voice to finish this part. Press play to skip ahead, or pick a faster speed.')}else speakBeat(k,senAt(k,t))}}else if(v.paused&&!hold&&busy){stopSpeech()}}
 setInterval(tick,150);
 let extSay=false;document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button[data-say],[data-say] button');if(b&&!v.paused)extSay=true},true);
 v.addEventListener('pause',()=>{if(selfPause){selfPause=false;return}if(extSay){extSay=false;tok++;busy=false;hold=false;cur=-1;return}stopSpeech()});
@@ -425,7 +443,7 @@ document.addEventListener('keydown',e=>{const k=e.key;if(e.ctrlKey||e.metaKey||e
  e.preventDefault();e.stopPropagation();wake();
  if(arrow)skip(k==='ArrowLeft'?-10:10);else if(space)toggle();else fullscreen()},true);
 vp.addEventListener('change',()=>{chosen=vp.value;store('lp-readvoice',chosen);dvoice=voices().find(x=>x.name===chosen)||null;
- if(!v.paused){stopSpeech()}else if(syn){stopSpeech();const u=new SpeechSynthesisUtterance('This is how this voice sounds.');if(dvoice){u.voice=dvoice;u.lang=dvoice.lang}u.rate=+vr.value||1;try{syn.speak(u)}catch(_){}}
+ if(!v.paused){stopSpeech()}else if(syn){stopSpeech();const u=new SpeechSynthesisUtterance('This is how this voice sounds.');langFor(u);u.rate=+vr.value||1;try{syn.speak(u)}catch(_){}}
  say(dvoice?'Voice: '+dvoice.name+'.':'Voice: your system’s default voice.')});
 vr.addEventListener('change',()=>{store('lp-readrate',vr.value);if(!v.paused)stopSpeech()});
 window.addEventListener('pagehide',()=>{try{syn&&syn.cancel()}catch(_){}});
