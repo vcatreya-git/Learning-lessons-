@@ -111,10 +111,11 @@ if(!w.length){pks.forEach(pk=>{pk.hidden=false;pk.querySelectorAll('.chs li,.gp'
 let np=0,nc=0,nt=0;
 tps.forEach(tp=>{const tpHit=has(tp.dataset.k);let any=0;
 tp.querySelectorAll('.pk').forEach(pk=>{const pkHit=tpHit||has(pk.dataset.k);let hits=0;
-pk.querySelectorAll('.gp').forEach(g=>{const gHit=pkHit||has(g.dataset.k);let gh=0;g.querySelectorAll('.chs li').forEach(li=>{const m=has(li.dataset.k);li.hidden=!(gHit||m);if(m){gh++;hits++}});g.hidden=!(gHit||gh)});
+const gs=[...pk.querySelectorAll('.gp')],gm=gs.map(g=>has(g.dataset.k));pk.querySelectorAll('.chs li').forEach(li=>{if(has(li.dataset.k))hits++});const narrow=hits>0||gm.some(Boolean);
+gs.forEach((g,gi)=>{let gh=0;g.querySelectorAll('.chs li').forEach(li=>{const m=has(li.dataset.k);li.hidden=narrow&&!(gm[gi]||m);if(m)gh++});g.hidden=narrow&&!(gm[gi]||gh)});
 const tm=pk.querySelector('.tms'),d=data[pk.dataset.id];let th=[];
 if(tm&&d){th=d.filter(t=>has(t.k)).sort((a,b)=>(has(a.t.toLowerCase())?0:1)-(has(b.t.toLowerCase())?0:1));tm.innerHTML=th.slice(0,6).map(t=>'<li><a href="'+t.u.replace(/["&<>]/g,esc)+'"><span class="k">Term</span>'+hl(t.t,w)+' <span class="d">'+hl(t.d,w)+'</span></a></li>').join('')+(th.length>6?'<li class="d">and '+(th.length-6)+' more terms</li>':'');tm.hidden=!th.length}
-const vis=pkHit||hits>0||th.length>0;pk.hidden=!vis;if(vis){any++;np++;nc+=hits;nt+=th.length;set(pk,true)}});
+const vis=pkHit||narrow||th.length>0;pk.hidden=!vis;if(vis){any++;np++;nc+=hits;nt+=th.length;set(pk,true)}});
 tp.hidden=!any;if(any)set(tp,true)});
 empty.hidden=np>0;
 const bits=[];if(nc)bits.push(nc+(nc===1?' chapter':' chapters'));if(nt)bits.push(nt+(nt===1?' term':' terms'));
