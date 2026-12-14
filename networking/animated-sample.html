@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proxies: the go-between, animated sample</title>
+<style>
+:root{--bg:#F4F5F9;--card:#fff;--ink:#1D1F48;--mut:#5A5C7A;--ln:#E1E3EC;--acc:#4BCD3E;--mar:#7B1E3A;--navy:#1D1F48;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0E0F26;--card:#1D1F48;--ink:#E1E3EC;--mut:#9A9CB8;--ln:#34366A}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.5rem;margin:.2em 0 .2em}
+.lead{color:var(--mut);margin:0 0 16px}
+a{color:inherit}
+.back{font-size:.9rem;color:var(--mut)}
+/* player */
+.pl{background:var(--card);border:1px solid var(--ln);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.stagebox{position:relative;padding:10px 10px 0;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center}
+.stagebox svg{width:100%;height:auto;max-height:100%;display:block}
+.sec{font-size:.78rem;font-weight:700;color:var(--mut);opacity:0;transition:opacity .4s;margin-bottom:2px}
+.sec.on{opacity:1}
+.capbox{padding:8px 18px 8px;text-align:center;border-top:1px solid var(--ln)}.cap{min-height:3.1em;font-size:1.02rem}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px 10px;background:var(--navy);color:#fff}
+.bar button,.bar select{font:inherit;font-size:.9rem;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:6px 10px;cursor:pointer;min-height:36px}
+.bar select option{color:#000}
+.bar button:focus-visible,.bar select:focus-visible,.prog:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.bar .big{background:var(--acc);color:#0B0B0F;border-color:var(--acc);font-weight:700;min-width:84px}
+.prog{flex:1 1 100%;order:-1;height:8px;background:rgba(255,255,255,.18);border-radius:4px;position:relative;cursor:pointer;margin:2px 2px 6px}
+.prog i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:4px;width:0}
+.prog b{position:absolute;top:-3px;width:2px;height:14px;background:rgba(255,255,255,.6)}
+.time{font-size:.85rem;opacity:.85;font-variant-numeric:tabular-nums;margin-right:auto;padding-left:4px}
+.spacer{flex:1}
+/* full screen: the whole player, so the controls and arrow keys stay */
+.pl:fullscreen{border-radius:0;border:0;width:100vw;height:100vh}
+.pl:-webkit-full-screen{border-radius:0;border:0;width:100vw;height:100vh}
+.pl.fake{position:fixed;inset:0;z-index:99;border-radius:0;border:0}
+.pl:fullscreen .cap,.pl.fake .cap{font-size:1.25rem}
+/* reveal */
+#stage .pt,#stage .pp{opacity:0;transition:opacity .55s ease,transform .55s ease;transform-box:fill-box;transform-origin:center}
+#stage .pt{transform:translateY(8px)}
+#stage .pt.on{opacity:1;transform:none}
+#stage .pp[pathLength]{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .6s ease,opacity .2s}
+#stage .pp.on{opacity:1;stroke-dashoffset:0}
+#stage.inst .pt,#stage.inst .pp{transition:none}
+#stage.dim .on:not(.hi){opacity:.3}
+#stage rect.hi{stroke:#4BCD3E;stroke-width:4}
+@media (prefers-reduced-motion:reduce){#stage .pt,#stage .pp{transition:none!important;transform:none!important}}
+.note{font-size:.85rem;color:var(--mut);margin-top:10px}
+@media (max-width:640px){.cap{font-size:.95rem}.capbox{padding:8px 10px}.bar button,.bar select{padding:6px 8px;font-size:.85rem}.hide-sm{display:none}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="./">&larr; Back to Networking</a>
+<h1>Proxies: the go-between</h1>
+<p class="lead">A sample of the animated player. The diagram builds up piece by piece while your device voice explains it.</p>
+
+<div class="pl" id="pl" tabindex="-1">
+  <div class="stagebox"><svg class="f18svg anim" id="stage" viewBox="0 0 1160 640" role="img" font-family="inherit" aria-label="Going out: laptop or server, then the forward proxy, then the company firewall, then the internet site; a call that skips the proxy is dropped at the firewall. Coming in: a caller on the internet, then the edge firewall, then the reverse proxy in the DMZ, then an inner firewall, then the app servers."><defs><marker id="f18a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--ink)"/></marker><marker id="f18x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#7B1E3A"/></marker></defs><rect data-g="zones" class="pt" x="14" y="14" width="816" height="612" rx="14" fill="#4BCD3E" fill-opacity=".10" stroke="#3FA340" stroke-width="2"/><rect data-g="zones" class="pt" x="830" y="14" width="316" height="612" rx="14" fill="none" stroke="#9A9CB8" stroke-width="2" stroke-dasharray="8 6"/><text data-g="zones" class="pt" x="32" y="42" text-anchor="start" font-size="16" font-weight="700" fill="var(--ink)">Your company</text><text data-g="zones" class="pt" x="848" y="42" text-anchor="start" font-size="16" font-weight="700" fill="var(--ink)">Internet</text><text data-g="outT" class="pt" x="32" y="90" text-anchor="start" font-size="17" font-weight="700" fill="var(--ink)">Going out: the forward proxy</text><rect data-g="laptop" class="pt" x="40" y="120" width="180" height="70" rx="10" fill="#1D1F48"/><text data-g="laptop" class="pt" x="130.0" y="151" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Laptop or server</text><text data-g="laptop" class="pt" x="130.0" y="174" text-anchor="middle" font-size="14" fill="#E1E3EC">HTTPS_PROXY set</text><rect data-g="fwd" class="pt" x="330" y="120" width="210" height="70" rx="10" fill="#272860"/><text data-g="fwd" class="pt" x="435.0" y="151" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Forward proxy</text><text data-g="fwd" class="pt" x="435.0" y="174" text-anchor="middle" font-size="14" fill="#E1E3EC">checks site, logs, fetches</text><rect data-g="cfw" class="pt" x="745" y="120" width="170" height="70" rx="10" fill="#7B1E3A"/><text data-g="cfw" class="pt" x="830.0" y="151" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Company firewall</text><text data-g="cfw" class="pt" x="830.0" y="174" text-anchor="middle" font-size="14" fill="#E1E3EC">lets only the proxy out</text><rect data-g="site" class="pt" x="960" y="120" width="170" height="70" rx="10" fill="#5B3A84"/><text data-g="site" class="pt" x="1045.0" y="151" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Website or</text><text data-g="site" class="pt" x="1045.0" y="174" text-anchor="middle" font-size="14" fill="#E1E3EC">SaaS API</text><path data-g="a1" class="pp" d="M220 155 L328 155" fill="none" stroke="var(--ink)" stroke-width="2.5" data-m="url(#f18a)" pathLength="1"/><path data-g="a2" class="pp" d="M540 155 L743 155" fill="none" stroke="var(--ink)" stroke-width="2.5" data-m="url(#f18a)" pathLength="1"/><path data-g="a3" class="pp" d="M915 155 L958 155" fill="none" stroke="var(--ink)" stroke-width="2.5" data-m="url(#f18a)" pathLength="1"/><path data-g="skip" class="pp" d="M130 190 L130 250 L830 250 L830 192" fill="none" stroke="#7B1E3A" stroke-width="2.5" stroke-dasharray="7 6" data-m="url(#f18x)"/><text data-g="skip" class="pt" x="480" y="278" text-anchor="middle" font-size="14" font-weight="700" fill="#7B1E3A">A call that skips the proxy is dropped at the firewall, so it times out</text><text data-g="inT" class="pt" x="32" y="352" text-anchor="start" font-size="17" font-weight="700" fill="var(--ink)">Coming in: the reverse proxy</text><rect data-g="dmz" class="pt" x="310" y="372" width="520" height="236" rx="12" fill="#FFF4DC" fill-opacity=".55" stroke="#8A5A00" stroke-width="1.5" stroke-dasharray="6 5"/><text data-g="dmz" class="pt" x="816" y="396" text-anchor="end" font-size="15" font-weight="700" fill="#8A5A00">DMZ</text><rect data-g="app" class="pt" x="30" y="452" width="160" height="70" rx="10" fill="#1E7A34"/><text data-g="app" class="pt" x="110.0" y="483" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">App servers</text><text data-g="app" class="pt" x="110.0" y="506" text-anchor="middle" font-size="14" fill="#E1E3EC">e.g. your MCP server</text><rect data-g="ifw" class="pt" x="240" y="452" width="140" height="70" rx="10" fill="#7B1E3A"/><text data-g="ifw" class="pt" x="310.0" y="483" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Inner firewall</text><text data-g="ifw" class="pt" x="310.0" y="506" text-anchor="middle" font-size="14" fill="#E1E3EC">only the proxy</text><rect data-g="rp" class="pt" x="470" y="452" width="200" height="70" rx="10" fill="#272860"/><text data-g="rp" class="pt" x="570.0" y="483" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Reverse proxy</text><text data-g="rp" class="pt" x="570.0" y="506" text-anchor="middle" font-size="14" fill="#E1E3EC">checks caller, ends TLS</text><rect data-g="efw" class="pt" x="745" y="452" width="170" height="70" rx="10" fill="#7B1E3A"/><text data-g="efw" class="pt" x="830.0" y="483" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Edge firewall</text><text data-g="efw" class="pt" x="830.0" y="506" text-anchor="middle" font-size="14" fill="#E1E3EC">port 443, to proxy</text><rect data-g="caller" class="pt" x="960" y="452" width="170" height="70" rx="10" fill="#5B3A84"/><text data-g="caller" class="pt" x="1045.0" y="483" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Caller</text><text data-g="caller" class="pt" x="1045.0" y="506" text-anchor="middle" font-size="14" fill="#E1E3EC">e.g. Claude’s cloud</text><path data-g="b1" class="pp" d="M958 487 L917 487" fill="none" stroke="var(--ink)" stroke-width="2.5" data-m="url(#f18a)" pathLength="1"/><path data-g="b2" class="pp" d="M745 487 L672 487" fill="none" stroke="var(--ink)" stroke-width="2.5" data-m="url(#f18a)" pathLength="1"/><path data-g="b3" class="pp" d="M470 487 L382 487" fill="none" stroke="var(--ink)" stroke-width="2.5" data-m="url(#f18a)" pathLength="1"/><path data-g="b4" class="pp" d="M240 487 L192 487" fill="none" stroke="var(--ink)" stroke-width="2.5" data-m="url(#f18a)" pathLength="1"/><text data-g="checks" class="pt" x="570" y="560" text-anchor="middle" font-size="13.5" fill="var(--mut)">checks: allowed IP range, sign-in token, request rules</text><text data-g="never" class="pt" x="570" y="584" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">Callers never touch the app servers directly</text><g id="fx"></g></svg></div>
+  <div class="capbox"><div class="sec" id="sec"></div><div class="cap" id="cap" aria-live="polite">Press Play to start.</div></div>
+  <div class="bar" role="group" aria-label="Player controls">
+    <div class="prog" id="prog" role="slider" tabindex="0" aria-label="Position" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div>
+    <button type="button" class="big" id="play" aria-label="Play">&#9654; Play</button>
+    <button type="button" id="back" aria-label="Back 10 seconds">&#8634; 10 s</button>
+    <button type="button" id="fwd" aria-label="Forward 10 seconds">10 s &#8635;</button>
+    <span class="time" id="time">0:00 / 0:00</span>
+    <select id="secsel" aria-label="Jump to part"></select>
+    <select id="voice" aria-label="Voice" class="hide-sm"><option value="">System default voice</option></select>
+    <select id="rate" aria-label="Speed"><option value="0.8">0.8×</option><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.1">1.1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option></select>
+    <button type="button" id="fs" aria-label="Full screen">&#x26F6; Full screen</button>
+  </div>
+</div>
+<p class="note">Keys: Space plays or pauses, Left and Right arrows jump 10 seconds, F goes full screen. They work in full screen too.</p>
+</main>
+<script>
+(function(){
+var STEPS=[{"cap": "Proxies: the go-between.", "say": "Proxies: the go-between.", "reset": true, "sec": "Proxies: the go-between", "show": ["zones"]}, {"cap": "In many companies, nothing inside talks to the internet directly.", "say": "In many companies, nothing inside talks to the internet directly.", "reset": false, "sec": null, "hi": ["zones"]}, {"cap": "Everything goes through a proxy.", "say": "Everything goes through a proxy.", "reset": false, "sec": null, "show": ["outT", "fwd"], "hi": ["fwd"]}, {"cap": "So what exactly does a proxy do?", "say": "So what exactly does a proxy do?", "reset": false, "sec": null, "hi": ["fwd"]}, {"cap": "It makes the call for you.", "say": "It makes the call for you.", "reset": false, "sec": null, "show": ["laptop", "a1"], "go": ["a1"]}, {"cap": "A forward proxy, also called an egress proxy, sits between inside users and the internet.", "say": "A forward proxy, also called an egress proxy, sits between inside users and the internet.", "reset": false, "sec": null, "show": ["site"], "hi": ["laptop", "fwd", "site"]}, {"cap": "It checks where you’re going, logs it and fetches the answer.", "say": "It checks where you’re going, logs it and fetches the answer.", "reset": false, "sec": null, "hi": ["fwd"], "go": ["a1"]}, {"cap": "That call still leaves through the company firewall.", "say": "That call still leaves through the company firewall.", "reset": false, "sec": null, "show": ["cfw", "a2", "a3"], "go": ["a1", "a2", "a3"]}, {"cap": "That’s why tools on a locked-down network need proxy settings, like HTTPS_PROXY.", "say": "That’s why tools on a locked-down network need proxy settings, like H T T P S proxy.", "reset": false, "sec": null, "hi": ["laptop"]}, {"cap": "Without them, an API call, or pip install, which downloads Python packages, simply times out.", "say": "Without them, an A P I call, or pip install, which downloads Python packages, simply times out.", "reset": false, "sec": null, "show": ["skip"], "go": ["skip"], "stop": true, "hi": ["laptop", "skip", "cfw"]}, {"cap": "A reverse proxy faces the other way.", "say": "A reverse proxy faces the other way.", "reset": false, "sec": null, "show": ["inT", "rp"], "hi": ["rp"]}, {"cap": "It sits in the DMZ, between the edge firewall and an inner firewall, takes calls from outside, and passes the allowed ones in.", "say": "It sits in the D M Z, between the edge firewall and an inner firewall, takes calls from outside, and passes the allowed ones in.", "reset": false, "sec": null, "show": ["dmz", "efw", "ifw", "caller", "b1", "b2"], "go": ["b1", "b2"], "hi": ["efw", "rp", "ifw", "dmz", "caller"]}, {"cap": "Callers never touch the server itself.", "say": "Callers never touch the server itself.", "reset": false, "sec": null, "show": ["app", "b3", "b4", "checks", "never"], "go": ["b1", "b2", "b3", "b4"]}, {"cap": "Quick check.", "say": "Quick check.", "reset": false, "sec": null}, {"cap": "Your MCP server calls a SaaS API, and Claude calls your MCP server.", "say": "Your M C P server calls a sass A P I, and Claude calls your M C P server.", "reset": false, "sec": null, "hi": ["app", "site", "caller"]}, {"cap": "Which proxy is which?", "say": "Which proxy is which?", "reset": false, "sec": null, "hi": ["fwd", "rp"]}, {"cap": "The first is forward, going out.", "say": "The first is forward, going out.", "reset": false, "sec": null, "hi": ["laptop", "fwd", "cfw", "site", "a1", "a2", "a3"], "go": ["a1", "a2", "a3"]}, {"cap": "The second is reverse, coming in.", "say": "The second is reverse, coming in.", "reset": false, "sec": null, "hi": ["caller", "efw", "rp", "ifw", "app", "b1", "b2", "b3", "b4"], "go": ["b1", "b2", "b3", "b4"]}, {"cap": "Where the firewalls sit.", "say": "Where the firewalls sit.", "reset": true, "sec": "Where the firewalls sit", "show": ["zones"]}, {"cap": "A proxy is not the edge of the company network.", "say": "A proxy is not the edge of the company network.", "reset": false, "sec": null, "show": ["outT", "fwd"], "hi": ["fwd"]}, {"cap": "Firewalls sit around it on both sides, so here is the full order of stops each way.", "say": "Firewalls sit around it on both sides, so here is the full order of stops each way.", "reset": false, "sec": null, "show": ["cfw", "efw", "ifw"], "hi": ["cfw", "efw", "ifw"]}, {"cap": "Going out.", "say": "Going out.", "reset": false, "sec": null, "hi": ["outT"]}, {"cap": "Your laptop or server sends the call to the forward proxy, because HTTPS proxy tells it to.", "say": "Your laptop or server sends the call to the forward proxy, because H T T P S proxy tells it to.", "reset": false, "sec": null, "show": ["laptop", "a1"], "go": ["a1"], "hi": ["laptop", "fwd", "a1"]}, {"cap": "The proxy checks the site, logs it and makes the call.", "say": "The proxy checks the site, logs it and makes the call.", "reset": false, "sec": null, "show": ["site"], "hi": ["fwd"]}, {"cap": "That call still leaves through the company firewall, whose outbound rules usually let only the proxy reach the internet, on ports 80 and 443.", "say": "That call still leaves through the company firewall, whose outbound rules usually let only the proxy reach the internet, on ports 80 and 443.", "reset": false, "sec": null, "show": ["a2", "a3"], "go": ["a1", "a2", "a3"], "hi": ["cfw"]}, {"cap": "A tool that skips the proxy is dropped at that firewall, which is why it times out.", "say": "A tool that skips the proxy is dropped at that firewall, which is why it times out.", "reset": false, "sec": null, "show": ["skip"], "go": ["skip"], "stop": true, "hi": ["laptop", "skip", "cfw"]}, {"cap": "Coming in.", "say": "Coming in.", "reset": false, "sec": null, "show": ["inT"], "hi": ["inT"]}, {"cap": "A call from outside, like Claude’s cloud, first meets the edge firewall.", "say": "A call from outside, like Claude’s cloud, first meets the edge firewall.", "reset": false, "sec": null, "show": ["caller", "b1"], "go": ["b1"], "hi": ["caller", "efw"]}, {"cap": "It lets in only HTTPS on port 443, and only to the reverse proxy.", "say": "It lets in only H T T P S on port 443, and only to the reverse proxy.", "reset": false, "sec": null, "show": ["rp", "b2"], "go": ["b1", "b2"], "hi": ["efw", "rp"]}, {"cap": "The reverse proxy sits in the DMZ.", "say": "The reverse proxy sits in the D M Z.", "reset": false, "sec": null, "show": ["dmz"], "hi": ["rp", "dmz"]}, {"cap": "It ends the TLS, checks who is calling, for example an allowed IP range or a sign-in token, and passes allowed calls on.", "say": "It ends the T L S, checks who is calling, for example an allowed I P range or a sign-in token, and passes allowed calls on.", "reset": false, "sec": null, "show": ["checks"], "hi": ["rp", "checks"]}, {"cap": "An inner firewall then lets only the reverse proxy reach the app servers, on their own port.", "say": "An inner firewall then lets only the reverse proxy reach the app servers, on their own port.", "reset": false, "sec": null, "show": ["app", "b3", "b4"], "go": ["b1", "b2", "b3", "b4"], "hi": ["ifw", "app"]}, {"cap": "Why the inner firewall.", "say": "Why the inner firewall.", "reset": false, "sec": null, "hi": ["ifw"]}, {"cap": "If the reverse proxy is ever broken into, the attacker still cannot reach the app servers freely.", "say": "If the reverse proxy is ever broken into, the attacker still cannot reach the app servers freely.", "reset": false, "sec": null, "show": ["never"], "hi": ["ifw", "app", "never"]}, {"cap": "Common variations.", "say": "Common variations.", "reset": false, "sec": null}, {"cap": "Many companies use one firewall with a separate DMZ port instead of two firewalls; the order of checks stays the same.", "say": "Many companies use one firewall with a separate D M Z port instead of two firewalls; the order of checks stays the same.", "reset": false, "sec": null, "hi": ["dmz", "efw", "ifw"]}, {"cap": "Some put the forward proxy in the DMZ too.", "say": "Some put the forward proxy in the D M Z too.", "reset": false, "sec": null, "hi": ["fwd", "dmz"]}, {"cap": "Others use a cloud proxy service: a client on the laptop sends web traffic to the provider, which does the checks, and the company firewall only has to let that tunnel out.", "say": "Others use a cloud proxy service: a client on the laptop sends web traffic to the provider, which does the checks, and the company firewall only has to let that tunnel out.", "reset": false, "sec": null, "hi": ["laptop", "cfw"]}, {"cap": "In the cloud, security groups and a cloud load balancer or WAF play the firewall and reverse proxy parts.", "say": "In the cloud, security groups and a cloud load balancer or W A F play the firewall and reverse proxy parts.", "reset": false, "sec": null, "hi": ["efw", "rp", "ifw"]}, {"cap": "More in the chapters Firewalls: who may knock, The DMZ and network zones, and Guards at the edge: CDN, WAF and DDoS protection.", "say": "More in the chapters Firewalls: who may knock, The D M Z and network zones, and Guards at the edge: CDN, W A F and D dos protection.", "reset": false, "sec": null}];
+var svg=document.getElementById('stage'),fx=document.getElementById('fx');
+var cap=document.getElementById('cap'),sec=document.getElementById('sec'),pl=document.getElementById('pl');
+var playB=document.getElementById('play'),fill=document.getElementById('fill'),timeEl=document.getElementById('time'),prog=document.getElementById('prog');
+var voiceSel=document.getElementById('voice'),rateSel=document.getElementById('rate'),secSel=document.getElementById('secsel');
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+var SS=window.speechSynthesis||null;
+var parts={};[].forEach.call(svg.querySelectorAll('[data-g]'),function(e){(parts[e.dataset.g]=parts[e.dataset.g]||[]).push(e)});
+// one clock: the sentence index, with an estimated length for each sentence
+var rate=parseFloat(localStorage.getItem('lp-readrate')||'1')||1;rateSel.value=String(rate);if(rateSel.value!==String(rate)){rate=1;rateSel.value='1'}
+function est(i){var w=STEPS[i].say.split(/\s+/).length;return (w/2.6+0.45)/rate}
+var start=[],total=0;function times(){start=[];total=0;for(var i=0;i<STEPS.length;i++){start.push(total);total+=est(i)}marks()}
+function marks(){[].forEach.call(prog.querySelectorAll('b'),function(b){b.remove()});STEPS.forEach(function(s,i){if(s.sec&&i>0){var b=document.createElement('b');b.style.left=(start[i]/total*100)+'%';prog.appendChild(b)}})}
+var cur=0,playing=false,token=0,t0=0,watch=null;
+function fmt(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+function now(){return playing?Math.min(start[cur]+(performance.now()-t0)/1000,start[cur]+est(cur)):start[cur]}
+function tick(){var t=now();fill.style.width=(t/total*100)+'%';prog.setAttribute('aria-valuenow',Math.round(t/total*100));timeEl.textContent=fmt(t)+' / '+fmt(total);requestAnimationFrame(tick)}
+// drawing
+function setOn(e,on){if(on){e.classList.add('on');if(e.dataset.m&&!e.getAttribute('marker-end')){var d=svg.classList.contains('inst')||RM?0:520;(function(el){setTimeout(function(){if(el.classList.contains('on'))el.setAttribute('marker-end',el.dataset.m)},d)})(e)}}else{e.classList.remove('on');e.classList.remove('hi');e.removeAttribute('marker-end')}}
+function first(i){var j=i;while(j>0&&!STEPS[j].reset)j--;return j}
+function draw(i,animate){
+  var j=first(i),shown={};
+  for(var k=j;k<i;k++)(STEPS[k].show||[]).forEach(function(g){shown[g]=1});
+  svg.classList.add('inst');
+  Object.keys(parts).forEach(function(g){parts[g].forEach(function(e){setOn(e,!!shown[g])})});
+  svg.getBoundingClientRect();
+  if(animate)svg.classList.remove('inst');
+  (STEPS[i].show||[]).forEach(function(g){(parts[g]||[]).forEach(function(e){setOn(e,true)})});
+  if(!animate)requestAnimationFrame(function(){svg.classList.remove('inst')});
+  var hi=STEPS[i].hi||[];
+  Object.keys(parts).forEach(function(g){parts[g].forEach(function(e){e.classList.toggle('hi',hi.indexOf(g)>=0)})});
+  svg.classList.toggle('dim',hi.length>0);
+  fx.innerHTML='';
+  if(animate&&!RM&&STEPS[i].go)setTimeout(function(){if(cur===i)packet(STEPS[i].go,STEPS[i].stop)},(STEPS[i].show||[]).length?650:150);
+  cap.textContent=STEPS[i].cap;
+  sec.textContent=STEPS[j].sec;sec.classList.add('on');
+  secSel.value=String(j);
+}
+function packet(route,stop){
+  var NS='http://www.w3.org/2000/svg',c=document.createElementNS(NS,'circle');
+  c.setAttribute('r','9');c.setAttribute('fill','#4BCD3E');c.setAttribute('stroke','#fff');c.setAttribute('stroke-width','2.5');fx.appendChild(c);
+  var paths=route.map(function(g){return parts[g].filter(function(e){return e.tagName==='path'})[0]});
+  var seg=0,s0=performance.now(),D=700,my=cur;
+  function step(ts){if(cur!==my||!c.parentNode)return;var p=paths[seg],L=p.getTotalLength(),f=Math.min((ts-s0)/D,1),pt=p.getPointAtLength(L*f);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);
+    if(f<1)return requestAnimationFrame(step);
+    if(++seg<paths.length){s0=ts;return requestAnimationFrame(step)}
+    if(stop){c.setAttribute('fill','#7B1E3A');var x=document.createElementNS(NS,'text');x.setAttribute('x',pt.x+16);x.setAttribute('y',pt.y+14);x.setAttribute('font-size','30');x.setAttribute('font-weight','700');x.setAttribute('fill','#7B1E3A');x.textContent='✕';fx.appendChild(x)}
+    else setTimeout(function(){if(c.parentNode)c.remove()},500)}
+  requestAnimationFrame(step);
+}
+// voice
+var voices=[];function loadVoices(){if(!SS)return;voices=SS.getVoices();var keep=localStorage.getItem('lp-readvoice')||'';voiceSel.length=1;voices.forEach(function(v){var o=document.createElement('option');o.value=v.voiceURI;o.textContent=v.name+' ('+v.lang+')';voiceSel.appendChild(o)});voiceSel.value=keep;if(voiceSel.value!==keep)voiceSel.value=''}
+if(SS){loadVoices();SS.onvoiceschanged=loadVoices}
+function speak(i){
+  var my=++token;clearTimeout(watch);t0=performance.now();
+  var done=function(){if(my!==token)return;clearTimeout(watch);if(!playing)return;if(cur+1<STEPS.length){cur++;draw(cur,true);speak(cur)}else stopAt(STEPS.length-1,true)};
+  // fallback clock if there is no voice, or the voice never reports that it finished
+  watch=setTimeout(done,(SS?est(i)*2.2+3:est(i))*1000);
+  if(!SS)return;
+  var u=new SpeechSynthesisUtterance(STEPS[i].say);u.rate=rate;var v=voices.filter(function(x){return x.voiceURI===voiceSel.value})[0];if(v){u.voice=v;u.lang=v.lang}
+  u.onstart=function(){if(my===token)t0=performance.now()};
+  u.onend=done;u.onerror=function(e){if(e.error!=='interrupted'&&e.error!=='canceled')done()};
+  SS.speak(u);
+}
+function setBtn(){playB.innerHTML=playing?'&#10074;&#10074; Pause':'&#9654; Play';playB.setAttribute('aria-label',playing?'Pause':'Play')}
+function playFrom(i){cur=i;playing=true;setBtn();if(SS)SS.cancel();draw(i,true);setTimeout(function(){if(playing&&cur===i)speak(i)},SS?60:0)}
+function stopAt(i,end){playing=false;token++;clearTimeout(watch);if(SS)SS.cancel();cur=i;setBtn();if(end){cap.textContent='The end. Press Play to hear it again.';cur=0;sec.classList.remove('on')}}
+function toggle(){if(playing)stopAt(cur);else playFrom(cur)}
+function at(t){t=Math.max(0,Math.min(total-0.01,t));var i=0;while(i+1<STEPS.length&&start[i+1]<=t)i++;return i}
+function seek(dt){var i=at(now()+dt);if(dt<0&&i===cur&&now()-start[cur]<1.5&&cur>0)i--;go(i)}
+function go(i){if(playing)playFrom(i);else{cur=i;draw(i,false)}}
+playB.onclick=toggle;
+document.getElementById('back').onclick=function(){seek(-10)};
+document.getElementById('fwd').onclick=function(){seek(10)};
+prog.onclick=function(e){var r=prog.getBoundingClientRect();go(at((e.clientX-r.left)/r.width*total))};
+STEPS.forEach(function(s,i){if(s.sec){var o=document.createElement('option');o.value=i;o.textContent=s.sec;secSel.appendChild(o)}});
+secSel.onchange=function(){go(+secSel.value)};
+voiceSel.onchange=function(){localStorage.setItem('lp-readvoice',voiceSel.value);if(playing)playFrom(cur)};
+rateSel.onchange=function(){rate=parseFloat(rateSel.value);localStorage.setItem('lp-readrate',rateSel.value);times();if(playing)playFrom(cur)};
+// full screen of the whole player (falls back to filling the window where the browser can't)
+function isFs(){return document.fullscreenElement===pl||document.webkitFullscreenElement===pl||pl.classList.contains('fake')}
+function fsBtn(){document.getElementById('fs').innerHTML=isFs()?'&#x2715; Exit full screen':'&#x26F6; Full screen'}
+document.getElementById('fs').onclick=function(){
+  if(isFs()){if(pl.classList.contains('fake'))pl.classList.remove('fake');else (document.exitFullscreen||document.webkitExitFullscreen).call(document);return setTimeout(fsBtn,50)}
+  var r=pl.requestFullscreen||pl.webkitRequestFullscreen;
+  if(r){try{var p=r.call(pl);if(p&&p.catch)p.catch(function(){pl.classList.add('fake');fsBtn()})}catch(e){pl.classList.add('fake')}}else pl.classList.add('fake');
+  pl.focus();setTimeout(fsBtn,50)};
+document.addEventListener('fullscreenchange',fsBtn);document.addEventListener('webkitfullscreenchange',fsBtn);
+document.addEventListener('keydown',function(e){
+  var tag=(e.target.tagName||'').toLowerCase();
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){if(tag==='select')return;e.preventDefault();seek(e.key==='ArrowLeft'?-10:10)}
+  else if(e.key===' '||e.key==='k'){if(tag==='button'||tag==='select'||tag==='input')return;e.preventDefault();toggle()}
+  else if(e.key==='f'){document.getElementById('fs').click()}
+  else if(e.key==='Escape'&&pl.classList.contains('fake')){pl.classList.remove('fake');fsBtn()}
+});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&playing)stopAt(cur)});
+times();draw(0,false);cap.textContent='Press Play to start.';requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
