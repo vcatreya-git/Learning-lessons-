@@ -155,7 +155,7 @@ dt:target{background:var(--ln-on);border-radius:4px}
 <div class="hero"><div class="in">
 <h1>Cybersecurity in the enterprise</h1>
 <p class="lede">The security tools around you, from your AI platform’s side: what each one protects, how a company laptop is set up and watched, how traffic to the outside gets checked or blocked, how email and admin access are guarded, and what all of it means for AI agents and MCP servers.</p>
-<ul class="meta"><li>About 24 minutes</li><li>20 chapters in 5 parts</li><li>18-question check</li><li>80-term jargon glossary</li><li>Sources for every chapter</li><li>Builds on the networking and sign-in packs</li><li>Works offline</li></ul>
+<ul class="meta"><li>About 24 minutes</li><li>20 chapters</li><li>18-question check</li><li>80-term jargon glossary</li><li>Sources for every chapter</li><li>Builds on the networking and sign-in packs</li><li>Works offline</li></ul>
 </div></div>
 <main>
 <div class="player" id="watch">
@@ -327,6 +327,10 @@ const B=BEATS.map(b=>{const s=split(b.x);const L=s.map(x=>x.length+12),T=L.reduc
 const endOf=i=>i+1<B.length?B[i+1].t:((isFinite(v.duration)&&v.duration>B[i].t)?v.duration:B[i].t+30);
 const beatAt=t=>{let k=0;for(let i=0;i<B.length;i++){if(t>=B[i].t-0.05)k=i;else break}return k};
 const senAt=(k,t)=>{const b=B[k],d=endOf(k)-b.t,f=d>0?(t-b.t)/d:0;let j=0;for(let i=0;i<b.f.length;i++){if(f>=b.f[i]-0.02)j=i;else break}return j};
+// boxes added to a chapter after its video was made (anything with data-say) are read at the end of that chapter
+{const starts=[...document.querySelectorAll('button.play[data-t]')].map(b=>+b.dataset.t).sort((a,b)=>a-b);
+ document.querySelectorAll('section[id^="ch"] [data-say]').forEach(el=>{const sec=el.closest('section'),pb=sec&&sec.querySelector('button.play[data-t]');if(!pb)return;
+  const t0=+pb.dataset.t,nx=starts.find(t=>t>t0+0.5),k=nx===undefined?B.length-1:beatAt(nx-0.1);split(el.getAttribute('data-say')||'').forEach(x=>{B[k].s.push(x);B[k].f.push(1.01)})})}
 let cur=-1,busy=false,hold=false,selfPause=false,tok=0,heard=false,greeted=false;
 function utter(text,done){const my=tok;const u=new SpeechSynthesisUtterance(text);if(dvoice){u.voice=dvoice;u.lang=dvoice.lang}u.rate=+vr.value||1;let st=false;
  u.onstart=()=>{st=true;heard=true};const fin=()=>{if(my!==tok)return;done&&done()};u.onend=fin;u.onerror=ev=>{if(ev&&(ev.error==='interrupted'||ev.error==='canceled'))return;fin()};
