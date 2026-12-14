@@ -364,7 +364,7 @@ const run=()=>{const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
 if(!w.length){lis.forEach(li=>li.hidden=false);list.querySelectorAll('.ln-gp').forEach(g=>g.hidden=false);res.hidden=true;res.innerHTML='';none.hidden=true;return}
 lis.forEach(li=>li.hidden=!w.every(x=>li.dataset.k.includes(x)));
 list.querySelectorAll('.ln-gp').forEach(g=>g.hidden=!g.querySelector('li:not([hidden])'));
-const m=terms.filter(t=>w.every(x=>t.k.includes(x)));
+const m=terms.filter(t=>w.every(x=>t.k.includes(x))).sort((a,b)=>(w.every(x=>a.t.toLowerCase().includes(x))?0:1)-(w.every(x=>b.t.toLowerCase().includes(x))?0:1));
 res.innerHTML=m.length?'<p class="ln-g">Glossary terms</p><ul>'+m.slice(0,40).map(t=>'<li><a href="#'+t.id.replace(/[^\w-]/g,'')+'"><span class="ln-rt">'+hl(t.t,w)+'</span><span class="ln-rs">'+hl(t.d,w)+'</span></a></li>').join('')+'</ul>':'';
 res.hidden=!m.length;none.hidden=!!(m.length||lis.some(li=>!li.hidden));sc.scrollTop=0};
 q.addEventListener('input',run);

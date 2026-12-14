@@ -62,7 +62,7 @@ const run=()=>{const w=q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
 tps.forEach(tp=>{let any=0;const tpHit=w.length&&has(tp.dataset.k);
 tp.querySelectorAll('.pr').forEach(r=>{const h=r.querySelector('.hits'),d=data[r.dataset.id]||{ch:[],tm:[]};
 if(!w.length){r.hidden=false;h.hidden=true;h.innerHTML='';any++;return}
-const ch=d.ch.filter(c=>has(c.k)),tm=d.tm.filter(t=>has(t.k)),vis=tpHit||has(r.dataset.k)||ch.length>0||tm.length>0;
+const tl=x=>has(x.t.toLowerCase())?0:1,ch=d.ch.filter(c=>has(c.k)).sort((a,b)=>tl(a)-tl(b)),tm=d.tm.filter(t=>has(t.k)).sort((a,b)=>tl(a)-tl(b)),vis=tpHit||has(r.dataset.k)||ch.length>0||tm.length>0;
 r.hidden=!vis;if(!vis)return;any++;
 const extra=Math.max(0,ch.length-4)+Math.max(0,tm.length-4);
 h.innerHTML=ch.slice(0,4).map(c=>link(c.u,'Chapter '+c.n,c.t,w)).join('')+tm.slice(0,4).map(t=>link(t.u,'Term',t.t,w)).join('')+(extra?'<li class="more">and '+extra+' more</li>':'');
