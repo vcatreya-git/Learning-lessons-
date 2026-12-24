@@ -105,6 +105,11 @@ def put_home(page, times):
                           '<!--upd--><span class="ud" style="color:var(--ok);font-size:13px;font-weight:600">Updated ' + tag(times[pid])
                           + '</span><!--/upd-->', page, count=1, flags=re.S)
         assert n == 1, 'no place for the stamp on ' + pid
+        # the reading path at the top is where all lessons fit on one screen
+        page = re.sub(r'(<li class="s-\w+">(?:(?!</li>).)*?<a class="nm" href="%s">.*?<span class="wy">[^<]*)(</span>)' % re.escape(
+            re.search(r'id="p-%s".*?<a class="pt" href="([^"]+)"' % re.escape(pid), page, re.S).group(1)), lambda m: m.group(1) +
+            '<!--upd--><span class="ud" style="display:block;color:var(--ok);font-size:13px;font-weight:600">Updated ' + tag(times[pid])
+            + '</span><!--/upd-->' + m.group(2), page, count=1, flags=re.S)
     assert rows, 'no lessons on the home page'
     return page
 
