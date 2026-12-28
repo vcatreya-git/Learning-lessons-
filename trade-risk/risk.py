@@ -27,25 +27,33 @@ def atr(highs, lows, closes, n=14):
 
 
 def plan(account, entry, stop, target, atr_now, industry, hit_rate=None, record=0,
-         open_trades=(), month_loss=0.0, cost_r=0.0, limits=LIMITS):
-    """One planned purchase.
+         open_trades=(), month_loss=0.0, cost_r=0.0, limits=LIMITS, side="rise"):
+    """One planned trade in a share.
+    side: "rise" for a purchase (stop below the entry), "fall" for selling short (stop above the entry).
     hit_rate and record: how often trades like this reached the target, and how many were counted.
-    open_trades: a list of dict(entry, stop, shares, industry) for what you hold now.
+    open_trades: a list of dict(entry, stop, shares, industry) for what you hold now. Add side="fall" to a short position.
     month_loss: money lost so far this month. cost_r: trading costs as a part of R, for example 0.1.
     Returns a dict: shares (0 means no trade), the sums, and the reasons.
     """
     for name, v in (("account", account), ("entry", entry), ("stop", stop), ("target", target), ("atr_now", atr_now)):
         if not (isinstance(v, (int, float)) and math.isfinite(v) and v > 0):
             raise ValueError(name + " must be a number above zero")
-    if not stop < entry < target:
-        raise ValueError("a purchase needs stop < entry < target")
-    r = entry - stop                                    # risk per share, also called R
-    ratio = (target - entry) / r                        # possible gain, counted in R
+    if side == "rise":
+        if not stop < entry < target:
+            raise ValueError("a purchase needs stop < entry < target")
+    elif side == "fall":
+        if not target < entry < stop:
+            raise ValueError("a trade on a fall needs target < entry < stop")
+    else:
+        raise ValueError('side must be "rise" or "fall"')
+    r = abs(entry - stop)                               # risk per share, also called R
+    ratio = abs(target - entry) / r                        # possible gain, counted in R
     need = min(1.0, (1 + cost_r) / (1 + ratio))         # break-even hit rate, costs included
     by_risk = math.floor(account * limits["risk_per_trade"] / r + 1e-9)
     by_cost = math.floor(account * limits["max_cost"] / entry + 1e-9)
     shares = min(by_risk, by_cost)
-    open_risk = sum(max(0.0, t["entry"] - t["stop"]) * t["shares"] for t in open_trades)
+    open_risk = sum(max(0.0, (t["stop"] - t["entry"]) if t.get("side") == "fall" else (t["entry"] - t["stop"])) * t["shares"]
+                    for t in open_trades)
 
     no = []
     if month_loss >= account * limits["month_loss_stop"]:
@@ -66,18 +74,22 @@ def plan(account, entry, stop, target, atr_now, industry, hit_rate=None, record=
                 ratio=round(ratio, 2), must_win=round(need, 3))
 
 
-def new_stop(old, wanted):
-    """A stop may move up, never down."""
-    return max(old, wanted)
+def new_stop(old, wanted, side="rise"):
+    """For a purchase a stop may move up, never down. For a trade on a fall it may move down, never up."""
+    return max(old, wanted) if side == "rise" else min(old, wanted)
 
 
-def result(entry, stop, exit_price, shares):
+def result(entry, stop, exit_price, shares, side="rise"):
     """For the journal: money won or lost, and the same thing counted in R."""
-    return dict(money=round((exit_price - entry) * shares, 2), R=round((exit_price - entry) / (entry - stop), 2))
+    gain = exit_price - entry if side == "rise" else entry - exit_price
+    return dict(money=round(gain * shares, 2), R=round(gain / abs(entry - stop), 2))
 
 
 if __name__ == "__main__":
     print("Easy example: ", plan(10000, 50, 46, 58, 2, "example"))
-    print("Nvidia, Dec 1:", plan(10000, 156.67, 145.39, 161.55, 14.27, "chips", hit_rate=0.61, record=698))
+    print("Nvidia, Dec 1:", plan(10000, 156.67, 145.39, 161.55, 14.27, "chips", hit_rate=0.58, record=698))
     print("  if taken:   ", result(156.67, 145.39, 140.05, 8))
     print("Nvidia, Dec 24:", plan(10000, 141.83, 118.25, 165.19, 7.04, "chips", hit_rate=0.66, record=29))
+    print("A fall, Nvidia, Nov 5: ", plan(10000, 181.60, 197.97, 148.86, 7.46, "chips", side="fall"))
+    print("  at the target:", result(181.60, 197.97, 148.86, 6, side="fall"))
+    print("  a jump instead, Nov 20 to 23:", result(125.53, 143.73, 167.04, 5, side="fall"))
