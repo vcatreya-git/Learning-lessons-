@@ -1,0 +1,97 @@
+"""The stock screen from the lesson, as code. Education only, not financial advice.
+
+Needs Python with pandas. Input 1: a CSV (or parquet) table of daily prices with the columns
+    date, ticker, close, volume          (add high, low and open to use patterns.py later)
+prices adjusted for splits, at least 230 trading days per stock.
+Input 2: a CSV with the columns Symbol and GICS Sector (or ticker and sector) for the stocks on your start list.
+
+    python3 screener.py prices.csv sectors.csv              the newest day in the table
+    python3 screener.py prices.csv sectors.csv 2026-09-30   any earlier day
+
+It prints how many stocks are left after each rule, then the short list. For an earlier day it also prints how the
+short list and the average stock did afterwards, over 42 trading days or as many as the table has.
+Look up results dates yourself.
+"""
+import sys
+import pandas as pd
+
+RULES = dict(min_price=10, min_dollar_volume=50e6, strongest=0.25, max_rsi=70, per_sector=2, list_size=10)
+
+
+def rsi(close, n=14):
+    d = close.diff()
+    up = d.clip(lower=0).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    down = (-d.clip(upper=0)).ewm(alpha=1 / n, adjust=False, min_periods=n).mean()
+    return 100 - 100 / (1 + up / down)
+
+
+def checks(C, V, r=RULES):
+    """C and V are tables of closes and volumes: one row per day, one column per stock. Returns (name, yes/no table) pairs."""
+    a20, a50, a200 = (C.rolling(n).mean() for n in (20, 50, 200))
+    gain = C / C.shift(126) - 1                                   # six months is about 126 trading days
+    move = C.diff()
+    up_volume = V.where(move > 0, 0).rolling(50).sum()
+    down_volume = V.where(move < 0, 0).rolling(50).sum()
+    upper_band = a20 + 2 * C.rolling(20).std(ddof=0)
+    return gain, [
+        ('easy to trade', (C >= r['min_price']) & ((C * V).rolling(20).mean() >= r['min_dollar_volume'])),
+        ('rising', (C > a20) & (C > a50) & (C > a200) & (a50 > a200) & (a200 > a200.shift(21))),
+        ('strong', gain.rank(axis=1, pct=True) > 1 - r['strongest']),
+        ('volume agrees', up_volume / down_volume > 1),
+        ('not stretched', (rsi(C) <= r['max_rsi']) & (C <= upper_band)),
+    ]
+
+
+def screen(C, V, sector, day=None, r=RULES):
+    day = pd.Timestamp(day) if day else C.index[-1]
+    gain, steps = checks(C, V, r)
+    ok = C.loc[day].notna()
+    counts = [('start list', int(ok.sum()))]
+    for name, table in steps:
+        ok &= table.loc[day]
+        counts.append((name, int(ok.sum())))
+    short, used = [], {}
+    for t in gain.loc[day][ok].sort_values(ascending=False).index:   # strongest first
+        s = sector.get(t, 'unknown')
+        if used.get(s, 0) < r['per_sector'] and len(short) < r['list_size']:
+            short.append(t)
+            used[s] = used.get(s, 0) + 1
+    counts.append(('short list', len(short)))
+    table = pd.DataFrame({'sector': [sector.get(t, '') for t in short], 'close': C.loc[day, short].round(2).values,
+                          'six months %': (100 * gain.loc[day, short]).round(0).values, 'RSI': rsi(C).loc[day, short].round(0).values}, index=short)
+    return counts, table
+
+
+def load(prices, sectors):
+    p = pd.read_parquet(prices) if prices.endswith('.parquet') else pd.read_csv(prices)
+    p['date'] = pd.to_datetime(p['date'])
+    s = pd.read_csv(sectors).rename(columns={'Symbol': 'ticker', 'GICS Sector': 'sector'})
+    s['ticker'] = s.ticker.str.replace('.', '-')                   # BRK.B is written BRK-B in Yahoo prices
+    have = set(p.ticker)
+    names = [t for t in s.ticker if t in have]
+    C = p.pivot(index='date', columns='ticker', values='close')[names]
+    V = p.pivot(index='date', columns='ticker', values='volume')[names]
+    return C, V, s.set_index('ticker').sector.to_dict()
+
+
+def afterwards(C, short, day, days=42):
+    """Average gain in percent of the short list, and of every stock on the start list counted the same."""
+    i = C.index.get_loc(day)
+    j = min(i + days, len(C) - 1)
+    gain = 100 * (C.iloc[j] / C.iloc[i] - 1)
+    return j - i, C.index[j].date(), gain[short].mean(), gain.mean()
+
+
+if __name__ == '__main__':
+    if len(sys.argv) < 3:
+        sys.exit(__doc__)
+    C, V, sector = load(*sys.argv[1:3])
+    counts, table = screen(C, V, sector, sys.argv[3] if len(sys.argv) > 3 else None)
+    for name, n in counts:
+        print(f'{n:>6}  {name}')
+    print()
+    print(table.to_string())
+    if len(sys.argv) > 3 and len(table):
+        n, end, mine, average = afterwards(C, list(table.index), pd.Timestamp(sys.argv[3]))
+        if n:
+            print(f'\n{n} trading days later, on {end}: short list {mine:+.1f}%, average stock {average:+.1f}%')
