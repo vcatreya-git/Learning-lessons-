@@ -1,0 +1,6 @@
+{
+ "tabs": [
+  {"id": "tech", "name": "Tech", "subjects": "everything else"},
+  {"id": "finance", "name": "Finance", "subjects": ["finance"]}
+ ]
+}

@@ -3,7 +3,7 @@
 
   python3 -I tools/stamp.py site DIR [--repo CHECKOUT]
       DIR holds index.html plus one folder per lesson. Stamps every lesson page and the
-      home page, and writes updates.json. Run it last, just before "git commit".
+      home page, puts the subject tabs on the home page (tabs.py), and writes updates.json. Run it last, just before "git commit".
       CHECKOUT is the git checkout to compare with (default: DIR itself).
   python3 -I tools/stamp.py claude IN.html OUT.html VERSIONS.json
       Stamps the Claude copy of the home page. VERSIONS.json is {"lesson id": "version id"}
@@ -16,6 +16,10 @@ without running this, the next run takes the time from that commit.
 """
 import datetime, hashlib, json, os, re, subprocess, sys
 from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.dont_write_bytecode = True
+import tabs  # the Tech, Finance, ... tabs on the home page; which subjects go where is in tabs.json
 
 ET = ZoneInfo('America/Toronto')
 UTC = datetime.timezone.utc
@@ -155,7 +159,7 @@ def site(d, repo):
         write(f, put_lesson(read(f), t))
         print('%-20s %-28s %s' % (pid, show(t), why))
     home = os.path.join(d, 'index.html')
-    write(home, put_home(read(home), times))
+    write(home, tabs.put(put_home(read(home), times)))
     write(os.path.join(d, 'updates.json'), json.dumps(new, indent=1) + '\n')
     print('library last updated', show(max(times.values())))
 
