@@ -28,9 +28,17 @@ False break: within 10 trading days, a close is back across that edge.
 Stronger signs: the next close is also beyond the edge, the first close is 4% or more beyond, or volume is at least twice its 50-day average.
 
 PLAN
-Wrong if: a close more than 1% below the floor you are counting on. Write it down before you buy.
+For a rise you count on the nearest floor. Wrong if: a close more than 1% below its bottom edge.
+For a fall you count on the nearest ceiling. Wrong if: a close more than 1% above its top edge.
+Write it down before you start. Selling short has no upper limit on the loss.
+No zone below: use the lowest price of the past year, and mark it as a single turn.
 A gap can jump over that price, so stay out from the day before company results until the day after.
 Never move a level after you have written it down.
+
+TIME (for trades of about a week to a month)
+Usual move: take every 5-day move of the past 252 trading days, first close to last, without the plus or minus. The middle one is the usual week. The same with 20 days is the usual month.
+Compare the distance to a level with it. More than three usual moves away is rarely reached in time.
+Draw the map on the stock or index that an option or a leveraged ETF follows, not on the option or the fund.
 
 SCORE (paper trading)
 One line for each level: date, stock, zone, the close that breaks it, rival, result.
@@ -50,6 +58,9 @@ Breakouts: 8,931, and 51% closed back below the edge within 10 trading days. Aft
 Breakdowns: 7,545, and 60% closed back above the edge. After a second close: 55%. First close 4% or more beyond: 39%.
 Breakouts by volume (503 companies, two years): below usual 59%, at least double 47%.
 Next 20 trading days after a breakout, against the average stock: no difference, give or take 0.3 percentage points.
+Falls: 20 trading days after a breakdown the stock was lower in 45.5% of 7,477 cases. After any day: 44.7%.
+Levels within one usual month's move: reached within 20 trading days 79% of the time above the price and 72% below it. More than three usual moves away: 6% and 4%.
+The same for a week: 73% and 71% within one usual week's move, 3% on both sides beyond three.
 Bullish candlestick patterns at a level: 66.9% reached the target first. Elsewhere: 66.8%. The average trade earned less than a tenth of the amount at risk (the distance from the buying price to the wrong-if level) in both groups.
 Bearish patterns: 59.0% in both cases.
 Shuffled price charts had 3.73 zones in half a year. Real ones had 3.75.

@@ -81,6 +81,12 @@ def trendline(X, C, sw, day, up=True):
     return None
 
 
+def usual(C, day, k):
+    """The usual move over k trading days: the middle one of all k-day moves of the past year, up or down."""
+    c = np.asarray(C[max(0, day - 252):day + 1], float)
+    return float(np.median(np.abs(c[k:] / c[:-k] - 1)))
+
+
 def show(path, when=None, extra=None):
     import pandas as pd
     d = pd.read_csv(path)
@@ -110,6 +116,11 @@ def show(path, when=None, extra=None):
             near[side] = zone_edge
         else:
             print('  nothing %s in the last %d trading days' % (side, LOOK))
+    if under:
+        print('  for a rise, wrong below %.2f' % (under[0] * (1 - BREAK)))
+    if above:
+        print('  for a fall, wrong above %.2f' % (above[1] * (1 + BREAK)))
+    print('  usual move: %s' % ', '.join('%.1f%% in %d days' % (usual(C, day, k) * 100, k) for k in (5, 20) if day >= 60 + k))
     if extra == 'rival':                                # same side, half as far to one and a half times as far away
         import random
         rnd = random.Random('%s %.2f' % (d.date[day], C[day]))      # the same day always gives the same rival
