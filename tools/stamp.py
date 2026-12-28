@@ -15,7 +15,7 @@ content keeps the old time, and nobody types a date by hand. The same run names 
 its content, so a new version of a video always has a new address. If a change was committed
 without running this, the next run takes the time from that commit.
 """
-import datetime, hashlib, json, os, re, subprocess, sys
+import datetime, hashlib, json, os, re, struct, subprocess, sys
 from zoneinfo import ZoneInfo
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -26,6 +26,7 @@ ET = ZoneInfo('America/Toronto')
 UTC = datetime.timezone.utc
 SITE = 'https://vcatreya-git.github.io/Learning-lessons-/'
 BLOCK = re.compile(r'<!--upd-->.*?<!--/upd-->', re.S)
+VLEN = re.compile(r'const VLEN=[0-9.]+;\n')
 VER = re.compile(r'\.v[0-9a-f]{8}(?=\.mp4)')   # the version part of a video's file name
 
 
@@ -40,8 +41,10 @@ def tag(t):
 
 
 def norm(raw):
-    """The lesson itself: no side menu, no stamps, no layout whitespace."""
+    """The lesson itself: no side menu, no stamps, no player code, no layout whitespace."""
     s = raw.decode('utf-8')
+    s = re.sub(r'/\*sp:js\*/.*?/\*/sp:js\*/', '', s, flags=re.S)
+    s = VLEN.sub('', s)
     s = re.sub(r'<!--libnav:(css|html|js)-->.*?<!--/libnav:\1-->', '', s, flags=re.S)
     # links between lessons are written two ways, full or relative, depending on which build ran
     s = s.replace(SITE, '../').replace('<code class="url">../networking/</code>', '<code class="url">Networking pack in this library</code>')
@@ -76,6 +79,34 @@ def disk_digest(d):
     return digest(open(os.path.join(d, 'index.html'), 'rb').read(), blobs)
 
 
+def seconds(path):
+    """A video's length, from the mp4's own header."""
+    size = os.path.getsize(path)
+    with open(path, 'rb') as f:
+        def boxes(a, b):
+            while a + 8 <= b:
+                f.seek(a)
+                n, kind = struct.unpack('>I4s', f.read(8))
+                head = 8
+                if n == 1:
+                    n, head = struct.unpack('>Q', f.read(8))[0], 16
+                elif n == 0:
+                    n = b - a
+                assert n >= head, 'damaged video: ' + path
+                yield kind, a + head, a + n
+                a += n
+        moov = next((a, b) for k, a, b in boxes(0, size) if k == b'moov')
+        a = next(a for k, a, b in boxes(*moov) if k == b'mvhd')
+        f.seek(a)
+        if f.read(4)[0]:
+            f.seek(a + 20)
+            scale, dur = struct.unpack('>IQ', f.read(12))
+        else:
+            f.seek(a + 12)
+            scale, dur = struct.unpack('>II', f.read(8))
+    return dur / scale
+
+
 def name_videos(d):
     """Give every video a file name that changes with its content (sre.mp4 becomes sre.v1a2b3c4d.mp4) and point
     the page at it, so a browser can never play an older copy against a newer page. Safe to rerun."""
@@ -99,6 +130,10 @@ def name_videos(d):
                 os.remove(os.path.join(v, n))
         page, n = re.subn(r'videos/' + re.escape(base[:-4]) + r'(?:\.v[0-9a-f]{8})?\.mp4', 'videos/' + new, page)
         assert n, 'the page of %s does not mention %s' % (d, base)
+        # the page also knows how long its video is, so its player can refuse any other
+        page = VLEN.sub('', page)
+        if len(groups) == 1:
+            page = re.sub(r'(const BEATS=\[.*?\];\n)', lambda m: m.group(1) + 'const VLEN=%.2f;\n' % seconds(os.path.join(v, new)), page, count=1, flags=re.S)
     write(f, page)
 
 
