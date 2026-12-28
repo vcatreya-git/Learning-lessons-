@@ -8,7 +8,7 @@ Education only, not financial advice. Needs pandas. Input: a DataFrame with colu
 import pandas as pd
 
 WAIT = 5      # candles allowed for the confirming close
-HOLD = 40     # candles before the time stop (about two months of daily candles; use 8 on weekly)
+HOLD = 20     # candles before the time stop (about a month of daily candles; use 5 for a one-week trade, 8 on weekly)
 
 
 def parts(df):

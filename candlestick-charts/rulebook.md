@@ -20,19 +20,27 @@ BEARISH PATTERNS (need an uptrend before them, except the last two)
 Hanging man, shooting star, bearish engulfing, dark cloud cover, bearish harami, evening star: mirror the rules above.
 Three black crows: mirror of the soldiers, any trend. Falling methods: mirror of rising methods, in a downtrend.
 
-TRADE PLAN (bullish; mirror it for bearish)
+TRADE PLAN FOR A RISE (bullish patterns)
 Trigger: a close above the pattern's high within 5 candles. No trigger, or a close below the pattern's low first: no trade.
 Target: pattern high + (pattern high - pattern low).
 Wrong if: a close below the pattern's low.
-Time stop: 40 daily candles, or 8 weekly candles.
+
+TRADE PLAN FOR A FALL (bearish patterns)
+Trigger: a close below the pattern's low within 5 candles. No trigger, or a close above the pattern's high first: no trade.
+Target: pattern low - (pattern high - pattern low).
+Wrong if: a close above the pattern's high.
+Going short has no upper limit on the loss, and weak stocks can jump overnight.
+
+BOTH WAYS
+Time stop: 20 daily candles, about a month (5 for a one-week trade), or 8 weekly candles.
 Stay out from the day before company results until the day after.
 
 MOMENTUM FILTER
 Ask: is the last close above its 20-day, 50-day and 200-day averages, and was last month's close above its 10-month average?
-Four yes answers: momentum trades allowed. Fewer: mark the trade "against trend" or skip it.
+Four yes answers: bullish trades allowed. Four no answers: bearish trades allowed. Anything else: wait. If you paper trade it anyway, mark it "against trend".
 
 RISK LIMITS (outside the AI; the AI can't change them)
-Risk 1% of the account per trade: shares = 1% of account / (entry - wrong-if), rounded down.
+Risk 1% of the account per trade: shares = 1% of account / distance from entry to wrong-if, rounded down.
 At most 3 open trades. Stop for the month after losing 5%. A person holds the off switch. Paper money only until 30+ trades beat the baseline.
 
 JOURNAL (one line per signal, triggered or not)
@@ -42,4 +50,5 @@ Every month, compare with the baseline: the same plan on any ordinary candle in 
 FIRST ENTRY, prices as of the close of December 23, 2026
 Nvidia, weekly, bullish engulfing (week ending Dec 18). High 141.72, low 118.25, height 23.47.
 Trigger: weekly close above 141.72, no later than Jan 22, 2027. Target 165.19. Wrong if a week closes below 118.25. Time stop Feb 19, 2027.
+Status: started. The week ending Dec 24 closed at 141.83.
 Direction: up, toward 150 to 160 by Jan 22. Filter: 1 yes of 4, so "against trend". Confidence: low.
