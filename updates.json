@@ -4,43 +4,43 @@
   "content": "bc821b3472f47ee61151beb683e3b73795c7960a7b64d877e689d6984f1ae072"
  },
  "cicd": {
-  "updated": "2026-12-24T13:12:46+00:00",
-  "content": "dd65b912cf7d0974307a6af92e2fa17c6deafcd9385dc528e498b7bd980ffbf4"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "8bb8a13dab08e02dab3cf5948d4ff3e67c4f263652937a9bdf743c4d0d3db126"
  },
  "cybersecurity": {
-  "updated": "2026-12-24T13:12:46+00:00",
-  "content": "373ca20b5d53b21522f73f1d8a502ba7cd9f915b96fd74eeb8c6f97ee02f609f"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "c128a9f034eef5a5f6390b0c86338e2ed6de9904bcced98fb9079a59ff3160f0"
  },
  "dora-space": {
-  "updated": "2026-12-15T04:06:05+00:00",
-  "content": "55748907ba9988b53f353858caa6744b609de1ebe9ff13cac2df84bd623f0a90"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "65f391ba834b8ef41c3b70a762e8f0509d0a4d28b04035daf41d140265c0496a"
  },
  "enterprise-sign-in": {
   "updated": "2026-12-28T03:39:49+00:00",
   "content": "139ffe724a1bae3187099a6edc075c06961b38e9a6a5e0b42f01d7b062ceddf8"
  },
  "mcp": {
-  "updated": "2026-12-24T13:12:46+00:00",
-  "content": "61bb3d92fd0b4aa7b195ef6575f5fc1a4c52ec0fc8f8799ff09a1cdc73fc836c"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "4d57fb07ce013913d7546e4c611ba18e47380bff3f4db862f7f9d9737a165442"
  },
  "networking": {
   "updated": "2026-12-28T03:39:49+00:00",
   "content": "10097489ddaa73ba488aefc07219c5615a91365634598aab0161e7017da01eae"
  },
  "siem": {
-  "updated": "2026-12-15T03:37:31+00:00",
-  "content": "786086e72f86d56c9f1e807d9e635dbb3eefd114fc0686638a0af1bedbb39a8c"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "244bb943797764faf815ff3eedce3e1911e7ce7e48bb7b1ba8d029afeb0d848e"
  },
  "sre": {
-  "updated": "2026-12-15T03:37:07+00:00",
-  "content": "de5ed792e2b5ae1ae1bb00e03b5078596b00b92119e306b085ac6b80dbe96285"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "7bfb2997c757d6d5ee1274101399b526020b5f5550d463977d0ae2909d9187be"
  },
  "surrealdb": {
-  "updated": "2026-12-15T03:56:48+00:00",
-  "content": "1f18b009d76943f094409a80f97f0ff88575d41754d1237c136625f3d4f9064b"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "62dbc3eeedd57997200ce0dde980bf88b420f395f54d821f4b00a5edaada6f2d"
  },
  "where-ai-runs": {
-  "updated": "2026-12-15T03:56:18+00:00",
-  "content": "03437c393b0892844ff44977d4b024466eea1e0cac9f06c2cf20ac049c3331b8"
+  "updated": "2026-12-28T16:24:52+00:00",
+  "content": "838fe9afbdee69a2c7d5a68f8678cad1b99b92e55fae08fcf5235451b40b0c95"
  }
 }
