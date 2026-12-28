@@ -11,7 +11,8 @@
 
 When a lesson counts as updated: its page (without the side menu and these stamps) or its
 video differs from what updates.json recorded. A menu refresh or a rebuild with the same
-content keeps the old time, and nobody types a date by hand. If a change was committed
+content keeps the old time, and nobody types a date by hand. The same run names each video after
+its content, so a new version of a video always has a new address. If a change was committed
 without running this, the next run takes the time from that commit.
 """
 import datetime, hashlib, json, os, re, subprocess, sys
@@ -25,6 +26,7 @@ ET = ZoneInfo('America/Toronto')
 UTC = datetime.timezone.utc
 SITE = 'https://vcatreya-git.github.io/Learning-lessons-/'
 BLOCK = re.compile(r'<!--upd-->.*?<!--/upd-->', re.S)
+VER = re.compile(r'\.v[0-9a-f]{8}(?=\.mp4)')   # the version part of a video's file name
 
 
 def show(t):
@@ -43,12 +45,13 @@ def norm(raw):
     s = re.sub(r'<!--libnav:(css|html|js)-->.*?<!--/libnav:\1-->', '', s, flags=re.S)
     # links between lessons are written two ways, full or relative, depending on which build ran
     s = s.replace(SITE, '../').replace('<code class="url">../networking/</code>', '<code class="url">Networking pack in this library</code>')
+    s = re.sub(r'videos/[^"\'\s<>]+\.mp4', lambda m: VER.sub('', m.group(0)), s)
     return re.sub(r'\s+', ' ', BLOCK.sub('', s)).encode('utf-8')
 
 
 def digest(page, blobs):
     h = hashlib.sha256(norm(page))
-    for name, blob in sorted(blobs):
+    for name, blob in sorted((VER.sub('', n), b) for n, b in blobs):
         h.update(('\n%s %s' % (name, blob)).encode())
     return h.hexdigest()
 
@@ -71,6 +74,32 @@ def disk_digest(d):
     v = os.path.join(d, 'videos')
     blobs = [('videos/' + n, blob_id(os.path.join(v, n))) for n in os.listdir(v)] if os.path.isdir(v) else []
     return digest(open(os.path.join(d, 'index.html'), 'rb').read(), blobs)
+
+
+def name_videos(d):
+    """Give every video a file name that changes with its content (sre.mp4 becomes sre.v1a2b3c4d.mp4) and point
+    the page at it, so a browser can never play an older copy against a newer page. Safe to rerun."""
+    v = os.path.join(d, 'videos')
+    if not os.path.isdir(v):
+        return
+    f = os.path.join(d, 'index.html')
+    page, groups = read(f), {}
+    for n in sorted(os.listdir(v)):
+        if n.endswith('.mp4'):
+            groups.setdefault(VER.sub('', n), []).append(n)
+    for base, names in groups.items():
+        # a file without a version was just put there and is the new one; otherwise keep the one the page plays
+        used = [n for n in names if 'videos/' + n in page]
+        keep = base if base in names else (used or names)[0]
+        new = '%s.v%s.mp4' % (base[:-4], blob_id(os.path.join(v, keep))[:8])
+        if keep != new:
+            os.replace(os.path.join(v, keep), os.path.join(v, new))
+        for n in names:
+            if n not in (keep, new):
+                os.remove(os.path.join(v, n))
+        page, n = re.subn(r'videos/' + re.escape(base[:-4]) + r'(?:\.v[0-9a-f]{8})?\.mp4', 'videos/' + new, page)
+        assert n, 'the page of %s does not mention %s' % (d, base)
+    write(f, page)
 
 
 def commit_digest(repo, commit, pid):
@@ -146,6 +175,7 @@ def site(d, repo):
     for pid in sorted(os.listdir(d)):
         if not os.path.isfile(os.path.join(d, pid, 'index.html')):
             continue
+        name_videos(os.path.join(d, pid))
         h = disk_digest(os.path.join(d, pid))
         was = old.get(pid, {})
         if was.get('content') == h:
