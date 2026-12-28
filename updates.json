@@ -16,16 +16,16 @@
   "content": "55748907ba9988b53f353858caa6744b609de1ebe9ff13cac2df84bd623f0a90"
  },
  "enterprise-sign-in": {
-  "updated": "2026-12-24T13:41:53+00:00",
-  "content": "cd620ace16aa1230f1f67c398df1a30674d5be4b4142a9ef707127d13329a1b6"
+  "updated": "2026-12-28T03:39:49+00:00",
+  "content": "139ffe724a1bae3187099a6edc075c06961b38e9a6a5e0b42f01d7b062ceddf8"
  },
  "mcp": {
   "updated": "2026-12-24T13:12:46+00:00",
   "content": "61bb3d92fd0b4aa7b195ef6575f5fc1a4c52ec0fc8f8799ff09a1cdc73fc836c"
  },
  "networking": {
-  "updated": "2026-12-24T13:41:53+00:00",
-  "content": "7f4735b3a2c4fe4109d5a27b4a9ce2aecb959ed40c476c084bbcf3c090904982"
+  "updated": "2026-12-28T03:39:49+00:00",
+  "content": "10097489ddaa73ba488aefc07219c5615a91365634598aab0161e7017da01eae"
  },
  "siem": {
   "updated": "2026-12-15T03:37:31+00:00",
